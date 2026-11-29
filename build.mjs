@@ -1,12 +1,17 @@
 // Builds the site into _site/ from src/template.html + episodes.json.
 //
 // Every run it:
-//   1. Looks for new "The AI Analyst?" videos on YouTube (the playlist, the
-//      channel's uploads and its Live tab, which is where scheduled streams
-//      show up) and adds any it finds to episodes.json.
-//   2. Refreshes every episode's date and status (upcoming / live / aired)
-//      from its YouTube page.
+//   1. Looks for new "The AI Analyst?" videos in Andy's YouTube channel feed
+//      and the AI Analyst playlist feed (scheduled livestreams appear there
+//      too) and adds any it finds to episodes.json.
+//   2. Refreshes start times and live status for episodes that are new,
+//      upcoming or recent.
 //   3. Writes _site/index.html and copies the static files next to it.
+//
+// Start times come from the YouTube Data API when YOUTUBE_API_KEY is set
+// (recommended: reliable from GitHub Actions). Without a key it reads the
+// video pages, which YouTube often rate-limits from GitHub's servers; the
+// build then falls back to the saved dates.
 //
 // No npm install needed: Node 22+ only.
 //   node build.mjs              build into _site/
@@ -20,14 +25,17 @@ const TEMPLATE = new URL('src/template.html', ROOT);
 const OUT_DIR = new URL('_site/', ROOT);
 const STATIC = ['CNAME', 'favicon.svg', 'htsd-mark.svg', 'og-image.png', '.nojekyll'];
 
+const CHANNEL_ID = 'UCqhn4yE-8QS3U1b7Jn1WItQ'; // @AndyCotgreave
 const PLAYLIST = 'PLTxpUfdl7jdJm2jZ8T7VV0zCTV_ARnch9';
-const CHANNEL_HANDLE = '@AndyCotgreave';
 const SHOW = /ai analyst/i; // a video belongs to the show if its title says so
+const LIVE_WINDOW = 90 * 60e3; // without fresh data, assume a stream runs this long
 const OFFLINE = process.argv.includes('--offline');
+const API_KEY = process.env.YOUTUBE_API_KEY;
 
 const data = JSON.parse(await readFile(DATA_FILE, 'utf8'));
 const known = new Map(data.episodes.map((e) => [e.id, e]));
 const excluded = new Set(data.exclude ?? []);
+const now = Date.now();
 
 // ── YouTube helpers ────────────────────────────────────────────
 
@@ -40,8 +48,23 @@ async function get(url) {
     },
     signal: AbortSignal.timeout(20_000),
   });
-  if (!res.ok) throw new Error(`${res.status} for ${url}`);
+  if (!res.ok) throw Object.assign(new Error(`${res.status} for ${url}`), { status: res.status });
   return res.text();
+}
+
+const decode = (s) => s
+  .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+  .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&amp;/g, '&');
+
+// Channel and playlist RSS: always reachable, gives id, title, description.
+async function feed(param, id) {
+  const xml = await get(`https://www.youtube.com/feeds/videos.xml?${param}=${id}`);
+  return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(([, e]) => ({
+    id: e.match(/<yt:videoId>([\w-]{11})</)?.[1],
+    title: decode(e.match(/<title>([^<]*)</)?.[1] ?? ''),
+    description: decode(e.match(/<media:description>([\s\S]*?)<\/media:description>/)?.[1] ?? ''),
+    published: e.match(/<published>([^<]*)</)?.[1],
+  })).filter((v) => v.id);
 }
 
 // Pull the JSON object assigned to `name` out of a YouTube page.
@@ -63,45 +86,59 @@ function embeddedJson(html, name) {
   return null;
 }
 
-const idsIn = (text) => [...new Set([...text.matchAll(/"videoId":"([\w-]{11})"/g)].map((m) => m[1]))];
-const rssIds = (xml) => [...xml.matchAll(/<yt:videoId>([\w-]{11})<\/yt:videoId>/g)].map((m) => m[1]);
-
-async function candidateIds() {
-  const sources = [
-    get(`https://www.youtube.com/feeds/videos.xml?playlist_id=${PLAYLIST}`).then(rssIds),
-    get(`https://www.youtube.com/${CHANNEL_HANDLE}/streams`).then(idsIn),
-    get(`https://www.youtube.com/${CHANNEL_HANDLE}/videos`).then(idsIn),
-  ];
-  const ids = new Set();
-  const inPlaylist = new Set();
-  const results = await Promise.allSettled(sources);
-  results.forEach((r, i) => {
-    if (r.status === 'rejected') return console.log(`::warning::Couldn't read a YouTube listing: ${r.reason.message}`);
-    r.value.forEach((id) => { ids.add(id); if (i === 0) inPlaylist.add(id); });
-  });
-  return { ids, inPlaylist };
+function liveStatus(start, end, isLive) {
+  if (isLive) return 'live';
+  if (end) return 'aired';
+  return Date.parse(start) > now - 3 * 3600e3 ? 'upcoming' : 'aired';
 }
 
-async function videoInfo(id) {
-  const html = await get(`https://www.youtube.com/watch?v=${id}&hl=en`);
-  const p = embeddedJson(html, 'ytInitialPlayerResponse');
-  if (!p?.videoDetails) throw new Error('no video details on page');
-  const mf = p.microformat?.playerMicroformatRenderer ?? {};
-  const live = mf.liveBroadcastDetails;
-  let status = 'aired';
-  let date = mf.publishDate;
-  if (live) {
-    date = live.startTimestamp ?? date;
-    if (live.isLiveNow) status = 'live';
-    else if (!live.endTimestamp) status = Date.parse(live.startTimestamp) > Date.now() - 3 * 3600e3 ? 'upcoming' : 'aired';
+// Details from the YouTube Data API (1 quota unit per 50 videos).
+async function apiDetails(ids) {
+  const out = new Map();
+  for (let i = 0; i < ids.length; i += 50) {
+    const url = new URL('https://www.googleapis.com/youtube/v3/videos');
+    url.search = new URLSearchParams({ part: 'snippet,liveStreamingDetails', id: ids.slice(i, i + 50).join(','), key: API_KEY });
+    const res = JSON.parse(await get(url));
+    for (const v of res.items ?? []) {
+      const l = v.liveStreamingDetails;
+      const date = l ? l.actualStartTime ?? l.scheduledStartTime : v.snippet.publishedAt;
+      out.set(v.id, {
+        title: v.snippet.title,
+        description: v.snippet.description ?? '',
+        date: new Date(date).toISOString(),
+        status: l ? liveStatus(date, l.actualEndTime, v.snippet.liveBroadcastContent === 'live') : 'aired',
+      });
+    }
   }
-  return {
-    title: p.videoDetails.title,
-    description: p.videoDetails.shortDescription ?? '',
-    date: new Date(date).toISOString(),
-    status,
-    private: p.playabilityStatus?.status === 'ERROR',
-  };
+  return out;
+}
+
+// Details from the video pages. Polite and gives up at the first rate limit.
+async function pageDetails(ids) {
+  const out = new Map();
+  for (const id of ids) {
+    try {
+      const p = embeddedJson(await get(`https://www.youtube.com/watch?v=${id}&hl=en`), 'ytInitialPlayerResponse');
+      if (!p?.videoDetails) continue;
+      const mf = p.microformat?.playerMicroformatRenderer ?? {};
+      const l = mf.liveBroadcastDetails;
+      const date = l?.startTimestamp ?? mf.publishDate;
+      out.set(id, {
+        title: p.videoDetails.title,
+        description: p.videoDetails.shortDescription ?? '',
+        date: new Date(date).toISOString(),
+        status: l ? liveStatus(date, l.endTimestamp, l.isLiveNow) : 'aired',
+      });
+    } catch (err) {
+      if (err.status === 429) {
+        console.log(`::warning::YouTube rate-limited the video pages; using saved dates. Add a YOUTUBE_API_KEY secret to fix this.`);
+        break;
+      }
+      console.log(`::warning::Couldn't read ${id}: ${err.message}`);
+    }
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  return out;
 }
 
 // "Make with AI. Make mistakes with AI. ("The AI Analyst?" e9)" → "Make with AI. Make mistakes with AI."
@@ -127,47 +164,61 @@ let changed = false;
 const status = new Map();
 
 if (!OFFLINE) {
-  const { ids, inPlaylist } = await candidateIds();
-  for (const id of known.keys()) ids.add(id);
+  // Discover
+  const found = new Map();
+  const sources = await Promise.allSettled([feed('channel_id', CHANNEL_ID), feed('playlist_id', PLAYLIST)]);
+  sources.forEach((r, i) => {
+    if (r.status === 'rejected') return console.log(`::warning::Couldn't read a YouTube feed: ${r.reason.message}`);
+    for (const v of r.value) if (i === 1 || SHOW.test(v.title)) found.set(v.id, v);
+  });
+  const fresh = [...found.values()].filter((v) => !known.has(v.id) && !excluded.has(v.id));
 
-  for (const id of ids) {
-    if (excluded.has(id)) continue;
-    let info;
-    try {
-      info = await videoInfo(id);
-    } catch (err) {
-      if (known.has(id)) console.log(`::warning::Couldn't refresh ${id} (${err.message}); using saved date`);
-      continue;
-    }
-    const ep = known.get(id);
-    if (ep) {
-      status.set(id, info.status);
-      if (ep.date !== info.date) { ep.date = info.date; changed = true; }
-      continue;
-    }
-    if (info.private || !(SHOW.test(info.title) || inPlaylist.has(id))) continue;
+  // Which episodes need a start time / status from YouTube?
+  const recent = data.episodes.filter((e) => e.dateTBC || Date.parse(e.date) > now - 2 * 86400e3).map((e) => e.id);
+  const wanted = API_KEY ? [...known.keys(), ...fresh.map((v) => v.id)] : [...fresh.map((v) => v.id), ...recent];
+  const details = wanted.length ? await (API_KEY ? apiDetails(wanted) : pageDetails([...new Set(wanted)])).catch((err) => {
+    console.log(`::warning::Couldn't get video details: ${err.message}`);
+    return new Map();
+  }) : new Map();
 
-    // A new episode: add it with what YouTube tells us. Edit episodes.json to polish it.
+  // Add new episodes
+  for (const v of fresh) {
+    const d = details.get(v.id);
     const added = {
-      id,
-      number: episodeNumber(info.title),
-      title: cleanTitle(info.title),
+      id: v.id,
+      number: episodeNumber(v.title),
+      title: cleanTitle(v.title),
       guests: [],
-      blurb: firstSentences(info.description),
-      date: info.date,
+      blurb: firstSentences(d?.description || v.description),
+      date: d?.date ?? new Date(v.published).toISOString(),
+      ...(!d && { dateTBC: true }), // start time unknown until YouTube answers
       auto: true,
     };
     data.episodes.push(added);
-    known.set(id, added);
-    status.set(id, info.status);
+    known.set(v.id, added);
     changed = true;
-    console.log(`+ Added ${added.number ? `episode ${added.number}` : 'bonus video'}: "${added.title}" (${info.status})`);
+    console.log(`+ Added ${added.number ? `episode ${added.number}` : 'bonus video'}: "${added.title}"${d ? ` (${d.status})` : ' (start time to follow)'}`);
+  }
+
+  // Refresh dates and status
+  for (const [id, d] of details) {
+    const ep = known.get(id);
+    if (!ep) continue;
+    status.set(id, d.status);
+    if (ep.date !== d.date || ep.dateTBC) {
+      ep.date = d.date;
+      delete ep.dateTBC;
+      changed = true;
+    }
   }
 }
 
-// Anything we couldn't refresh: work out its status from the saved date.
+// No fresh data: work out status from the saved start time.
 for (const ep of data.episodes) {
-  if (!status.has(ep.id)) status.set(ep.id, Date.parse(ep.date) > Date.now() ? 'upcoming' : 'aired');
+  if (status.has(ep.id)) continue;
+  const start = Date.parse(ep.date);
+  if (ep.dateTBC) status.set(ep.id, now - start < 14 * 86400e3 ? 'upcoming' : 'aired');
+  else status.set(ep.id, start > now ? 'upcoming' : now - start < LIVE_WINDOW ? 'live' : 'aired');
 }
 
 data.episodes.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
@@ -211,11 +262,12 @@ const upcomingHtml = upcoming.length === 0 ? '' : `
       <div class="section-head"><h2 id="next-h">${status.get(upcoming[0].id) === 'live' ? '<span class="live-dot" aria-hidden="true"></span>Live now' : 'Next episode'}</h2></div>
 ${upcoming.map((ep) => {
   const live = status.get(ep.id) === 'live';
+  const when = ep.dateTBC ? 'Date and time to be announced' : `<time datetime="${ep.date}" data-local>${esc(fmtDateTime(ep.date))}</time>`;
   return `      <article class="latest">
         ${video(ep, { lazy: false, alt: `${label(ep)} thumbnail: ${ep.title}` })}
         <div>
           <span class="ep-num">${label(ep)}</span>
-          <p class="when"><time datetime="${ep.date}" data-local>${esc(fmtDateTime(ep.date))}</time></p>
+          <p class="when">${when}</p>
           <h3>${esc(ep.title)}</h3>
           ${guestsLine(ep)}
           <p class="desc">${esc(ep.blurb)}</p>
