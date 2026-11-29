@@ -176,6 +176,7 @@ if (!OFFLINE) {
   // Which episodes need a start time / status from YouTube?
   const recent = data.episodes.filter((e) => e.dateTBC || Date.parse(e.date) > now - 2 * 86400e3).map((e) => e.id);
   const wanted = API_KEY ? [...known.keys(), ...fresh.map((v) => v.id)] : [...fresh.map((v) => v.id), ...recent];
+  console.log(`Getting details for ${wanted.length} videos from ${API_KEY ? 'the YouTube Data API' : 'the video pages'}`);
   const details = wanted.length ? await (API_KEY ? apiDetails(wanted) : pageDetails([...new Set(wanted)])).catch((err) => {
     console.log(`::warning::Couldn't get video details: ${err.message}`);
     return new Map();
