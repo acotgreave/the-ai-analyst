@@ -1,0 +1,60 @@
+name: Update episodes and deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 * * * *' # hourly, so "Next episode" flips to "Live now" and then "Latest" on time
+  workflow_dispatch: # "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write # commit newly found episodes to episodes.json
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Find new episodes and build
+        run: node build.mjs
+
+      - name: Commit newly found episodes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet episodes.json; then
+            git commit -m "Update episodes from YouTube" episodes.json
+            git pull --rebase && git push
+          elif [ "${{ github.event_name }}" = "schedule" ] && \
+               [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -gt $(( 45 * 86400 )) ]; then
+            # GitHub pauses scheduled workflows after 60 days without a commit.
+            git commit --allow-empty -m "Keep scheduled updates active"
+            git pull --rebase && git push
+          fi
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

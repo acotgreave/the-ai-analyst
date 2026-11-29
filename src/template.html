@@ -118,6 +118,14 @@
     .latest p.desc { margin-top: 14px; }
     .latest .watch { display: inline-block; margin-top: 20px; font: 600 15px/1 var(--font-display); }
 
+    .ep-num--bonus { background: transparent; color: var(--sky); box-shadow: inset 0 0 0 1px var(--sky); }
+    .next .latest + .latest { margin-top: 40px; }
+    .next .when { margin-top: 12px; font: 600 17px/1.3 var(--font-display); color: var(--sky-light); }
+    .next .btn { margin-top: 22px; }
+    .live-dot { display: inline-block; width: 12px; height: 12px; margin-right: 10px; border-radius: 50%; background: #FF4D4D; vertical-align: middle; animation: pulse 1.4s ease-in-out infinite; }
+    @keyframes pulse { 50% { opacity: .35; } }
+    @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+
     /* ── Grid ────────────────────────────────── */
     .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 28px; }
     .card h3 { margin-top: 14px; font-size: 19px; line-height: 1.3; font-weight: 600; }
@@ -179,111 +187,17 @@
       <p class="lede">Each episode, I sit down with founders, researchers and practitioners to test what AI is really doing to our field. Live conversations, honest demos, and plenty of disagreement. Hosted by <a href="https://howtospeakdata.com/">Andy Cotgreave</a>. To catch the next one, <a class="em-link" href="https://howtospeakdata.substack.com/subscribe" target="_blank" rel="noopener">subscribe on Substack</a> and <a class="em-link" href="https://www.linkedin.com/in/acotgreave/" target="_blank" rel="noopener">follow me on LinkedIn</a>.</p>
     </section>
 
-    <section class="wrap section" aria-labelledby="latest-h">
-      <div class="section-head"><h2 id="latest-h">Latest episode</h2></div>
-      <article class="latest">
-        <a class="video" href="https://www.youtube.com/watch?v=XUKDIYavlJY" target="_blank" rel="noopener" data-youtube="XUKDIYavlJY" data-title="Hands on with Ridge AI">
-          <img src="https://i.ytimg.com/vi/XUKDIYavlJY/maxresdefault.jpg" alt="Episode 9 thumbnail: Hands on with Ridge AI" width="1280" height="720">
-          <span class="play" aria-hidden="true"></span>
-        </a>
-        <div>
-          <span class="ep-num">Episode 9</span><span class="ep-date">14 Sep 2026</span>
-          <h3>Hands on with Ridge AI</h3>
-          <p class="guest">With <strong>Andy Cotgreave</strong>, solo review</p>
-          <p class="desc">I put Ridge AI through its paces. Three things stood out: it nudges you to give the AI proper context, the chat and the dashboard genuinely talk to each other, and the AI sits where your eyes are. Plus one thing that's up for debate.</p>
-          <a class="watch" href="https://www.youtube.com/watch?v=XUKDIYavlJY" target="_blank" rel="noopener">Watch on YouTube →</a>
-        </div>
-      </article>
-    </section>
+{{UPCOMING}}
+{{LATEST}}
 
     <section class="wrap section" id="episodes" aria-labelledby="all-h">
       <div class="section-head">
         <h2 id="all-h">All episodes</h2>
         <a href="https://www.youtube.com/playlist?list=PLTxpUfdl7jdJm2jZ8T7VV0zCTV_ARnch9" target="_blank" rel="noopener">YouTube playlist →</a>
       </div>
-      <!-- Newest first. To add an episode, copy an <li> block, paste it at the top, and move the
-           current "Latest episode" above into this list. Thumbnail: https://i.ytimg.com/vi/VIDEO_ID/maxresdefault.jpg -->
+      <!-- Filled in by build.mjs from episodes.json -->
       <ol class="grid" reversed>
-        <li class="card">
-          <a class="video" href="https://www.youtube.com/watch?v=bND6Cgye4wo" target="_blank" rel="noopener" data-youtube="bND6Cgye4wo" data-title="Why we're building Trulyp">
-            <img src="https://i.ytimg.com/vi/bND6Cgye4wo/maxresdefault.jpg" alt="" loading="lazy" width="1280" height="720">
-            <span class="play" aria-hidden="true"></span>
-          </a>
-          <div class="row"><span class="ep-num">Episode 8</span><span class="ep-date">26 Aug 2026</span></div>
-          <h3>Why we're building Trulyp</h3>
-          <p class="guest">With <strong>Klaus Schulte</strong> and <strong>Merlijn Buit</strong>, Apps for Tableau</p>
-          <p class="desc">What does the AI transformation look like inside the Tableau ecosystem? The team behind Apps for Tableau launch Trulyp.</p>
-        </li>
-        <li class="card">
-          <a class="video" href="https://www.youtube.com/watch?v=vjQ3iHbE7P0" target="_blank" rel="noopener" data-youtube="vjQ3iHbE7P0" data-title="Using AI to build data visualisation teaching tools">
-            <img src="https://i.ytimg.com/vi/vjQ3iHbE7P0/maxresdefault.jpg" alt="" loading="lazy" width="1280" height="720">
-            <span class="play" aria-hidden="true"></span>
-          </a>
-          <div class="row"><span class="ep-num">Episode 7</span><span class="ep-date">6 Aug 2026</span></div>
-          <h3>Using AI to build data visualisation teaching tools</h3>
-          <p class="guest">With <strong>Enrico Bertini</strong>, Northeastern University</p>
-          <p class="desc">What's worked and what's failed when using Claude to build explainers for teaching data viz, with a tool built live on the show.</p>
-        </li>
-        <li class="card">
-          <a class="video" href="https://www.youtube.com/watch?v=E8w5BA6AOnQ" target="_blank" rel="noopener" data-youtube="E8w5BA6AOnQ" data-title="Why we're building Ridge AI">
-            <img src="https://i.ytimg.com/vi/E8w5BA6AOnQ/maxresdefault.jpg" alt="" loading="lazy" width="1280" height="720">
-            <span class="play" aria-hidden="true"></span>
-          </a>
-          <div class="row"><span class="ep-num">Episode 6</span><span class="ep-date">9 Jul 2026</span></div>
-          <h3>Why we're building Ridge AI</h3>
-          <p class="guest">With <strong>Ellie Fields</strong>, co-founder and CEO, Ridge AI</p>
-          <p class="desc">Build vs. buy, browser-based processing, and data agents that get non-analysts past the blank screen.</p>
-        </li>
-        <li class="card">
-          <a class="video" href="https://www.youtube.com/watch?v=jhwuR3CP_ek" target="_blank" rel="noopener" data-youtube="jhwuR3CP_ek" data-title="Golden Analytics: Ask Me Anything">
-            <img src="https://i.ytimg.com/vi/jhwuR3CP_ek/maxresdefault.jpg" alt="" loading="lazy" width="1280" height="720">
-            <span class="play" aria-hidden="true"></span>
-          </a>
-          <div class="row"><span class="ep-num">Episode 5</span><span class="ep-date">1 Jun 2026</span></div>
-          <h3>Golden Analytics: Ask Me Anything</h3>
-          <p class="guest">With <strong>Francois Ajenstat</strong>, CEO and founder, Golden Analytics</p>
-          <p class="desc">Tableau's former CPO takes live questions on Golden and its "slider of autonomy" between you and the AI.</p>
-        </li>
-        <li class="card">
-          <a class="video" href="https://www.youtube.com/watch?v=9gOOigKYIcM" target="_blank" rel="noopener" data-youtube="9gOOigKYIcM" data-title="The future of data is fake">
-            <img src="https://i.ytimg.com/vi/9gOOigKYIcM/maxresdefault.jpg" alt="" loading="lazy" width="1280" height="720">
-            <span class="play" aria-hidden="true"></span>
-          </a>
-          <div class="row"><span class="ep-num">Episode 4</span><span class="ep-date">21 May 2026</span></div>
-          <h3>The future of data is fake</h3>
-          <p class="guest">With <strong>Mark Brocato</strong>, Head of Engineering, Tonic.ai</p>
-          <p class="desc">Strip away the hype and synthetic data is a genuine growth area. Why it's finally easy, and what it's for.</p>
-        </li>
-        <li class="card">
-          <a class="video" href="https://www.youtube.com/watch?v=DBsq9DQ16pU" target="_blank" rel="noopener" data-youtube="DBsq9DQ16pU" data-title="We're not chart makers and never were">
-            <img src="https://i.ytimg.com/vi/DBsq9DQ16pU/maxresdefault.jpg" alt="" loading="lazy" width="1280" height="720">
-            <span class="play" aria-hidden="true"></span>
-          </a>
-          <div class="row"><span class="ep-num">Episode 3</span><span class="ep-date">25 Mar 2026</span></div>
-          <h3>We're not chart makers and never were</h3>
-          <p class="guest">With <strong>Gabriele Mérite</strong>, founder, Figures &amp; Figures</p>
-          <p class="desc">Speed isn't improvement. The risks GenAI poses to data storytellers, and what we, and LLM makers, should do about it.</p>
-        </li>
-        <li class="card">
-          <a class="video" href="https://www.youtube.com/watch?v=Q-VOfc81LbQ" target="_blank" rel="noopener" data-youtube="Q-VOfc81LbQ" data-title="Semantic layers are overrated">
-            <img src="https://i.ytimg.com/vi/Q-VOfc81LbQ/maxresdefault.jpg" alt="" loading="lazy" width="1280" height="720">
-            <span class="play" aria-hidden="true"></span>
-          </a>
-          <div class="row"><span class="ep-num">Episode 2</span><span class="ep-date">4 Mar 2026</span></div>
-          <h3>"Semantic layers are overrated."</h3>
-          <p class="guest">With <strong>Charles Schaefer</strong>, Head of Product Marketing, Hex</p>
-          <p class="desc">I say semantic layers deserve more attention. Charles argues AI needs much more than semantics to deliver insight.</p>
-        </li>
-        <li class="card">
-          <a class="video" href="https://www.youtube.com/watch?v=ZQqDqFm1pg8" target="_blank" rel="noopener" data-youtube="ZQqDqFm1pg8" data-title="AI bubbles? Semantics? Data literacy ended?">
-            <img src="https://i.ytimg.com/vi/ZQqDqFm1pg8/maxresdefault.jpg" alt="" loading="lazy" width="1280" height="720">
-            <span class="play" aria-hidden="true"></span>
-          </a>
-          <div class="row"><span class="ep-num">Episode 1</span><span class="ep-date">18 Feb 2026</span></div>
-          <h3>AI bubbles? Semantics? Data literacy ended?</h3>
-          <p class="guest">With <strong>Christine Haskell</strong>, Dative Works</p>
-          <p class="desc">Christine challenges my predictions for 2026, and what it would take to prove them right or wrong.</p>
-        </li>
+{{EPISODES}}
       </ol>
     </section>
 
@@ -326,6 +240,13 @@
   </footer>
 
   <script>
+    // Show upcoming start times in the visitor's own time zone.
+    document.querySelectorAll('time[data-local]').forEach(function (t) {
+      var d = new Date(t.dateTime);
+      if (isNaN(d)) return;
+      t.textContent = d.toLocaleString(undefined, { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+    });
+
     // Swap a video card for the YouTube player on click. Nothing loads from
     // YouTube until then; without JS the card is a plain link to YouTube.
     document.querySelectorAll('.video[data-youtube]').forEach(function (card) {
