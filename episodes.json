@@ -1,13 +1,20 @@
 {
-  "exclude": ["RFxOpqHwaOc"],
+  "exclude": [
+    "RFxOpqHwaOc"
+  ],
   "episodes": [
     {
       "id": "aMdYwUuIvX8",
       "number": 10,
       "title": "Data analytics in 2027: what's in store?",
-      "guests": [{ "name": "Kirk Munroe", "role": "CEO, Paint With Data" }],
+      "guests": [
+        {
+          "name": "Kirk Munroe",
+          "role": "CEO, Paint With Data"
+        }
+      ],
       "blurb": "Generative apps, autonomous agents and vibe-coding defined 2026. Kirk and I look at what's really changing next: the analyst's role, the platforms' messaging, life as a consultant, and which skills to bet on.",
-      "date": "2026-12-03T16:00:00.000Z"
+      "date": "2026-12-03T16:00:27.000Z"
     },
     {
       "id": "XUKDIYavlJY",
@@ -21,7 +28,12 @@
       "id": "y_LuAkbFqgs",
       "number": 9,
       "title": "Make with AI. Make mistakes with AI.",
-      "guests": [{ "name": "Elijah Meeks", "role": "Principal Engineer, Confluent, and creator of Semiotic" }],
+      "guests": [
+        {
+          "name": "Elijah Meeks",
+          "role": "Principal Engineer, Confluent, and creator of Semiotic"
+        }
+      ],
       "blurb": "Elijah has spent two decades figuring out how people make sense of data, and he has opinions on what AI does to it. We dig into designing charts for machines.",
       "date": "2026-09-03T15:00:54.000Z"
     },
@@ -29,7 +41,16 @@
       "id": "bND6Cgye4wo",
       "number": 8,
       "title": "Why we're building Trulyp",
-      "guests": [{ "name": "Klaus Schulte", "role": "Apps for Tableau" }, { "name": "Merlijn Buit", "role": "Apps for Tableau" }],
+      "guests": [
+        {
+          "name": "Klaus Schulte",
+          "role": "Apps for Tableau"
+        },
+        {
+          "name": "Merlijn Buit",
+          "role": "Apps for Tableau"
+        }
+      ],
       "blurb": "What does the AI transformation look like inside the Tableau ecosystem? The team behind Apps for Tableau launch Trulyp.",
       "date": "2026-08-26T15:00:41.000Z"
     },
@@ -37,7 +58,12 @@
       "id": "vjQ3iHbE7P0",
       "number": 7,
       "title": "Using AI to build data visualisation teaching tools",
-      "guests": [{ "name": "Enrico Bertini", "role": "Northeastern University" }],
+      "guests": [
+        {
+          "name": "Enrico Bertini",
+          "role": "Northeastern University"
+        }
+      ],
       "blurb": "What's worked and what's failed when using Claude to build explainers for teaching data viz, with a tool built live on the show.",
       "date": "2026-08-06T15:02:05.000Z"
     },
@@ -45,7 +71,12 @@
       "id": "E8w5BA6AOnQ",
       "number": 6,
       "title": "Why we're building Ridge AI",
-      "guests": [{ "name": "Ellie Fields", "role": "co-founder and CEO, Ridge AI" }],
+      "guests": [
+        {
+          "name": "Ellie Fields",
+          "role": "co-founder and CEO, Ridge AI"
+        }
+      ],
       "blurb": "Build vs. buy, browser-based processing, and data agents that get non-analysts past the blank screen.",
       "date": "2026-07-09T14:30:21.000Z"
     },
@@ -53,7 +84,12 @@
       "id": "jhwuR3CP_ek",
       "number": 5,
       "title": "Golden Analytics: Ask Me Anything",
-      "guests": [{ "name": "Francois Ajenstat", "role": "CEO and founder, Golden Analytics" }],
+      "guests": [
+        {
+          "name": "Francois Ajenstat",
+          "role": "CEO and founder, Golden Analytics"
+        }
+      ],
       "blurb": "Tableau's former CPO takes live questions on Golden and its \"slider of autonomy\" between you and the AI.",
       "date": "2026-06-01T16:00:14.000Z"
     },
@@ -61,7 +97,12 @@
       "id": "9gOOigKYIcM",
       "number": 4,
       "title": "The future of data is fake",
-      "guests": [{ "name": "Mark Brocato", "role": "Head of Engineering, Tonic.ai" }],
+      "guests": [
+        {
+          "name": "Mark Brocato",
+          "role": "Head of Engineering, Tonic.ai"
+        }
+      ],
       "blurb": "Strip away the hype and synthetic data is a genuine growth area. Why it's finally easy, and what it's for.",
       "date": "2026-05-21T15:00:17.000Z"
     },
@@ -69,7 +110,12 @@
       "id": "DBsq9DQ16pU",
       "number": 3,
       "title": "We're not chart makers and never were",
-      "guests": [{ "name": "Gabriele Mérite", "role": "founder, Figures & Figures" }],
+      "guests": [
+        {
+          "name": "Gabriele Mérite",
+          "role": "founder, Figures & Figures"
+        }
+      ],
       "blurb": "Speed isn't improvement. The risks GenAI poses to data storytellers, and what we, and LLM makers, should do about it.",
       "date": "2026-03-25T14:00:39.000Z"
     },
@@ -77,7 +123,12 @@
       "id": "Q-VOfc81LbQ",
       "number": 2,
       "title": "\"Semantic layers are overrated.\"",
-      "guests": [{ "name": "Charles Schaefer", "role": "Head of Product Marketing, Hex" }],
+      "guests": [
+        {
+          "name": "Charles Schaefer",
+          "role": "Head of Product Marketing, Hex"
+        }
+      ],
       "blurb": "I say semantic layers deserve more attention. Charles argues AI needs much more than semantics to deliver insight.",
       "date": "2026-03-04T17:00:29.000Z"
     },
@@ -85,7 +136,12 @@
       "id": "ZQqDqFm1pg8",
       "number": 1,
       "title": "AI bubbles? Semantics? Data literacy ended?",
-      "guests": [{ "name": "Christine Haskell", "role": "Dative Works" }],
+      "guests": [
+        {
+          "name": "Christine Haskell",
+          "role": "Dative Works"
+        }
+      ],
       "blurb": "Christine challenges my predictions for 2026, and what it would take to prove them right or wrong.",
       "date": "2026-02-18T16:00:59.000Z"
     }
