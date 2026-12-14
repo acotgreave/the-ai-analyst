@@ -1,0 +1,42 @@
+{
+  "season": 2,
+  "intro": "Season 2 starts on <strong>Thursday 14 January 2027</strong>. Four new conversations, all live on YouTube.",
+  "guests": [
+    {
+      "photo": "guests/alocci.jpg",
+      "name": "Tiziana Alocci",
+      "role": "Data artist and author",
+      "topic": "Absent Data: why gaps, uncertainty and invisible data matter",
+      "question": "What is the data we never collected telling us?",
+      "date": "2027-01-14T16:00:00Z",
+      "link": ""
+    },
+    {
+      "photo": "guests/nahai.jpg",
+      "name": "Nathalie Nahai",
+      "role": "Psychologist, designer and artist",
+      "topic": "Efficiency? That's our only goal with AI?",
+      "question": "If AI makes everything faster, what are we optimising for?",
+      "date": "2027-02-18T16:00:00Z",
+      "link": ""
+    },
+    {
+      "photo": "guests/novack.jpg",
+      "name": "Jared Novack",
+      "role": "Chief Data Officer, Upstatement",
+      "topic": "Build is now the less risky option",
+      "question": "Why one CDO replaced Tableau with tools his team built.",
+      "date": null,
+      "link": ""
+    },
+    {
+      "photo": "guests/popa.jpg",
+      "name": "Aura Popa",
+      "role": "Data strategy consultant, ex-Gartner",
+      "topic": "How on earth do you buy BI in 2027?",
+      "question": "How do you make a five-year bet when tools change every five weeks?",
+      "date": null,
+      "link": ""
+    }
+  ]
+}

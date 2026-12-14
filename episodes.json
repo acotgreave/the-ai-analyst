@@ -5,7 +5,6 @@
   "episodes": [
     {
       "id": "aMdYwUuIvX8",
-      "number": 10,
       "title": "Data analytics in 2027: what's in store?",
       "guests": [
         {
@@ -18,15 +17,14 @@
     },
     {
       "id": "XUKDIYavlJY",
-      "number": null,
       "title": "Hands on with Ridge AI",
+      "bonus": true,
       "guests": [],
       "blurb": "I put Ridge AI through its paces. It nudges you to give the AI proper context, the chat and the dashboard genuinely talk to each other, and the AI sits where your eyes are. Plus one thing that's up for debate.",
       "date": "2026-09-14T11:00:39.000Z"
     },
     {
       "id": "y_LuAkbFqgs",
-      "number": 9,
       "title": "Make with AI. Make mistakes with AI.",
       "guests": [
         {
@@ -39,7 +37,6 @@
     },
     {
       "id": "bND6Cgye4wo",
-      "number": 8,
       "title": "Why we're building Trulyp",
       "guests": [
         {
@@ -56,7 +53,6 @@
     },
     {
       "id": "vjQ3iHbE7P0",
-      "number": 7,
       "title": "Using AI to build data visualisation teaching tools",
       "guests": [
         {
@@ -69,7 +65,6 @@
     },
     {
       "id": "E8w5BA6AOnQ",
-      "number": 6,
       "title": "Why we're building Ridge AI",
       "guests": [
         {
@@ -82,7 +77,6 @@
     },
     {
       "id": "jhwuR3CP_ek",
-      "number": 5,
       "title": "Golden Analytics: Ask Me Anything",
       "guests": [
         {
@@ -95,7 +89,6 @@
     },
     {
       "id": "9gOOigKYIcM",
-      "number": 4,
       "title": "The future of data is fake",
       "guests": [
         {
@@ -108,7 +101,6 @@
     },
     {
       "id": "DBsq9DQ16pU",
-      "number": 3,
       "title": "We're not chart makers and never were",
       "guests": [
         {
@@ -121,7 +113,6 @@
     },
     {
       "id": "Q-VOfc81LbQ",
-      "number": 2,
       "title": "\"Semantic layers are overrated.\"",
       "guests": [
         {
@@ -134,7 +125,6 @@
     },
     {
       "id": "ZQqDqFm1pg8",
-      "number": 1,
       "title": "AI bubbles? Semantics? Data literacy ended?",
       "guests": [
         {
