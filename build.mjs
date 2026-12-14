@@ -321,25 +321,35 @@ const lineupGuests = (lineup.guests ?? []).filter((g) => {
   const n = g.name.toLowerCase();
   return !upcoming.some((ep) => `${ep.title} ${ep.blurb} ${ep.guests?.map((x) => x.name).join(' ')}`.toLowerCase().includes(n));
 }).sort((a, b) => (a.date ? Date.parse(a.date) : Infinity) - (b.date ? Date.parse(b.date) : Infinity));
-const fmtShort = (iso) => new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', timeZone: 'Europe/London' }).replace(',', '') + ' UK';
 
+const who = (g) => `<p class="who"><strong>${esc(g.name)}</strong>, ${esc(g.role)}</p>`;
+const when = (g) => g.date ? `<time datetime="${g.date}" data-local>${esc(fmtDateTime(g.date))}</time>` : 'Date to be announced';
+// The first guest with a date gets a featured panel with a Register button.
+const [next, ...rest] = lineupGuests[0]?.date ? lineupGuests : [null, ...lineupGuests];
 const lineupHtml = lineupGuests.length === 0 ? '' : `
     <section class="wrap section" id="season" aria-labelledby="season-h">
       <div class="section-head"><h2 id="season-h">Season ${esc(lineup.season)} line-up</h2></div>
       ${lineup.intro ? `<p class="lineup-intro">${lineup.intro}</p>` : ''}
-      <ul class="lineup">
-${lineupGuests.map((g) => `        <li class="guest-card">
-          <img src="${esc(g.photo)}" alt="${esc(g.name)}" loading="lazy" width="480" height="600">
-          <div class="row">${g.date
-            ? `<span class="ep-num"><time datetime="${g.date}">${esc(fmtShort(g.date))}</time></span>`
-            : '<span class="ep-num ep-num--bonus">Date to be announced</span>'}</div>
-          <h3>${esc(g.name)}</h3>
-          <p class="role">${esc(g.role)}</p>
-          <p class="topic">${esc(g.topic)}</p>
-          ${g.question ? `<p class="q">${esc(g.question)}</p>` : ''}
-          ${g.link ? `<a class="reg" href="${esc(g.link)}" target="_blank" rel="noopener">Register →</a>` : ''}
+${next ? `      <article class="lineup-next">
+        <img src="${esc(next.photo)}" alt="${esc(next.name)}" width="112" height="112">
+        <div>
+          <p class="when">Next up · ${when(next)}</p>
+          <h3>${esc(next.topic)}</h3>
+          ${who(next)}
+        </div>
+        ${next.link ? `<a class="btn btn--primary" href="${esc(next.link)}" target="_blank" rel="noopener">Register →</a>` : ''}
+      </article>` : ''}
+${rest.length ? `      <ul class="lineup">
+${rest.map((g) => `        <li>
+          <img src="${esc(g.photo)}" alt="${esc(g.name)}" loading="lazy" width="56" height="56">
+          <div>
+            <p class="when${g.date ? '' : ' tbc'}">${when(g)}</p>
+            <h3>${esc(g.topic)}</h3>
+            ${who(g)}
+            ${g.link ? `<a href="${esc(g.link)}" target="_blank" rel="noopener">Register →</a>` : ''}
+          </div>
         </li>`).join('\n')}
-      </ul>
+      </ul>` : ''}
     </section>`;
 
 const html = (await readFile(TEMPLATE, 'utf8'))
