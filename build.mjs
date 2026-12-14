@@ -1,7 +1,7 @@
 // Builds the site into _site/ from src/template.html + episodes.json.
 //
 // Every run it:
-//   1. Looks for new "The AI Analyst?" videos in Andy's YouTube channel feed
+//   1. Looks for new "The AI Analyst" videos in Andy's YouTube channel feed
 //      and the AI Analyst playlist feed (scheduled livestreams appear there
 //      too) and adds any it finds to episodes.json.
 //   2. Refreshes start times and live status for episodes that are new,
@@ -17,17 +17,23 @@
 //   node build.mjs              build into _site/
 //   node build.mjs --offline    skip YouTube, build from episodes.json as-is
 
-import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, copyFile, cp } from 'node:fs/promises';
 
 const ROOT = new URL('./', import.meta.url);
 const DATA_FILE = new URL('episodes.json', ROOT);
+const LINEUP_FILE = new URL('lineup.json', ROOT);
 const TEMPLATE = new URL('src/template.html', ROOT);
 const OUT_DIR = new URL('_site/', ROOT);
 const STATIC = ['CNAME', 'favicon.svg', 'htsd-mark.svg', 'og-image.png', '.nojekyll'];
+const STATIC_DIRS = ['guests'];
 
 const CHANNEL_ID = 'UCqhn4yE-8QS3U1b7Jn1WItQ'; // @AndyCotgreave
 const PLAYLIST = 'PLTxpUfdl7jdJm2jZ8T7VV0zCTV_ARnch9';
 const SHOW = /ai analyst/i; // a video belongs to the show if its title says so
+// Episodes are no longer numbered. Season comes from the air date; a video is a
+// bonus if its title says "bonus" or "hands on" (or set "bonus": true by hand).
+const SEASONS = [['2027-01-01', 2], ['0000-01-01', 1]];
+const seasonOf = (iso) => SEASONS.find(([start]) => iso >= start)[1];
 const LIVE_WINDOW = 90 * 60e3; // without fresh data, assume a stream runs this long
 const OFFLINE = process.argv.includes('--offline');
 const API_KEY = process.env.YOUTUBE_API_KEY;
@@ -147,9 +153,12 @@ function cleanTitle(t) {
     .replace(/\s*[(\[]\s*"?The AI Analyst\??"?,?\s*(?:e|ep\.?|episode)\s*\d+\s*[)\]]\s*$/i, '')
     .replace(/\s*(?:[-–|:]\s*)?(?:e|ep\.?|episode)\s*\d+\s*:?\s*"?The AI Analyst\??"?\s*$/i, '')
     .replace(/\s*[-–|:]\s*"?The AI Analyst\??"?,?\s*(?:e|ep\.?|episode)\s*\d+\s*$/i, '')
+    // "Absent Data | The AI Analyst" / "The AI Analyst: Absent Data"
+    .replace(/\s*[-–|:]\s*"?The AI Analyst\??"?\s*$/i, '')
+    .replace(/^"?The AI Analyst\??"?\s*[-–|:]\s*/i, '')
     .trim();
 }
-const episodeNumber = (t) => Number(t.match(/\b(?:e|ep\.?|episode)\s*(\d{1,3})\b/i)?.[1]) || null;
+const isBonus = (t) => /\bbonus\b|hands[ -]on/i.test(t);
 function firstSentences(text, max = 220) {
   const para = text.split(/\n\s*\n/)[0].replace(/\s+/g, ' ').trim();
   if (para.length <= max) return para;
@@ -187,8 +196,8 @@ if (!OFFLINE) {
     const d = details.get(v.id);
     const added = {
       id: v.id,
-      number: episodeNumber(v.title),
       title: cleanTitle(v.title),
+      ...(isBonus(v.title) && { bonus: true }),
       guests: [],
       blurb: firstSentences(d?.description || v.description),
       date: d?.date ?? new Date(v.published).toISOString(),
@@ -198,7 +207,7 @@ if (!OFFLINE) {
     data.episodes.push(added);
     known.set(v.id, added);
     changed = true;
-    console.log(`+ Added ${added.number ? `episode ${added.number}` : 'bonus video'}: "${added.title}"${d ? ` (${d.status})` : ' (start time to follow)'}`);
+    console.log(`+ Added ${added.bonus ? 'bonus video' : 'episode'}: "${added.title}"${d ? ` (${d.status})` : ' (start time to follow)'}`);
   }
 
   // Refresh dates and status
@@ -235,7 +244,7 @@ const watchUrl = (id) => `https://www.youtube.com/watch?v=${id}`;
 const thumb = (id) => `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
 const fmtDate = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' });
 const fmtDateTime = (iso) => new Date(iso).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'Europe/London', timeZoneName: 'short' });
-const label = (ep) => (ep.number ? `Episode ${ep.number}` : 'Bonus');
+const label = (ep) => (ep.bonus ? 'Bonus' : `Season ${ep.season ?? seasonOf(ep.date)}`);
 
 function guestsLine(ep) {
   if (!ep.guests?.length) return '';
@@ -254,8 +263,8 @@ function video(ep, { lazy = true, alt = '' } = {}) {
 
 const upcoming = data.episodes.filter((e) => status.get(e.id) !== 'aired').sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
 const aired = data.episodes.filter((e) => status.get(e.id) === 'aired');
-// "Latest episode" is the newest numbered episode; bonus videos stay in the list.
-const latest = aired.find((e) => e.number) ?? aired[0];
+// "Latest episode" is the newest non-bonus episode; bonus videos stay in the list.
+const latest = aired.find((e) => !e.bonus) ?? aired[0];
 const older = aired.filter((e) => e !== latest);
 
 const upcomingHtml = upcoming.length === 0 ? '' : `
@@ -295,19 +304,63 @@ const latestHtml = !latest ? '' : `
 
 const gridHtml = older.map((ep) => `        <li class="card">
           ${video(ep)}
-          <div class="row"><span class="ep-num${ep.number ? '' : ' ep-num--bonus'}">${label(ep)}</span><span class="ep-date">${fmtDate(ep.date)}</span></div>
+          <div class="row"><span class="ep-num${ep.bonus ? ' ep-num--bonus' : ''}">${label(ep)}</span><span class="ep-date">${fmtDate(ep.date)}</span></div>
           <h3>${esc(ep.title)}</h3>
           ${guestsLine(ep)}
           <p class="desc">${esc(ep.blurb)}</p>
         </li>`).join('\n');
 
+// ── Season line-up (lineup.json) ────────────────────────────────
+// A guest drops off the line-up once their date has passed, or once a
+// scheduled YouTube stream with their name in the title or blurb shows up
+// under "Next episode" (so they aren't listed twice).
+const lineup = JSON.parse(await readFile(LINEUP_FILE, 'utf8').catch(() => '{"guests":[]}'));
+const lineupGuests = (lineup.guests ?? []).filter((g) => {
+  if (g.hide) return false;
+  if (g.date && Date.parse(g.date) < now - LIVE_WINDOW) return false;
+  const n = g.name.toLowerCase();
+  return !upcoming.some((ep) => `${ep.title} ${ep.blurb} ${ep.guests?.map((x) => x.name).join(' ')}`.toLowerCase().includes(n));
+}).sort((a, b) => (a.date ? Date.parse(a.date) : Infinity) - (b.date ? Date.parse(b.date) : Infinity));
+
+const who = (g) => `<p class="who"><strong>${esc(g.name)}</strong>, ${esc(g.role)}</p>`;
+const when = (g) => g.date ? `<time datetime="${g.date}" data-local>${esc(fmtDateTime(g.date))}</time>` : 'Date to be announced';
+// The first guest with a date gets a featured panel with a Register button.
+const [next, ...rest] = lineupGuests[0]?.date ? lineupGuests : [null, ...lineupGuests];
+const lineupHtml = lineupGuests.length === 0 ? '' : `
+    <section class="wrap section" id="season" aria-labelledby="season-h">
+      <div class="section-head"><h2 id="season-h">Season ${esc(lineup.season)} line-up</h2></div>
+      ${lineup.intro ? `<p class="lineup-intro">${lineup.intro}</p>` : ''}
+${next ? `      <article class="lineup-next">
+        <img src="${esc(next.photo)}" alt="${esc(next.name)}" width="112" height="112">
+        <div>
+          <p class="when">Next up · ${when(next)}</p>
+          <h3>${esc(next.topic)}</h3>
+          ${who(next)}
+        </div>
+        ${next.link ? `<a class="btn btn--primary" href="${esc(next.link)}" target="_blank" rel="noopener">Register →</a>` : ''}
+      </article>` : ''}
+${rest.length ? `      <ul class="lineup">
+${rest.map((g) => `        <li>
+          <img src="${esc(g.photo)}" alt="${esc(g.name)}" loading="lazy" width="56" height="56">
+          <div>
+            <p class="when${g.date ? '' : ' tbc'}">${when(g)}</p>
+            <h3>${esc(g.topic)}</h3>
+            ${who(g)}
+            ${g.link ? `<a href="${esc(g.link)}" target="_blank" rel="noopener">Register →</a>` : ''}
+          </div>
+        </li>`).join('\n')}
+      </ul>` : ''}
+    </section>`;
+
 const html = (await readFile(TEMPLATE, 'utf8'))
   .replace('{{UPCOMING}}', upcomingHtml)
+  .replace('{{LINEUP}}', lineupHtml)
   .replace('{{LATEST}}', latestHtml)
   .replace('{{EPISODES}}', gridHtml);
 
 await mkdir(OUT_DIR, { recursive: true });
 await writeFile(new URL('index.html', OUT_DIR), html);
 for (const f of STATIC) await copyFile(new URL(f, ROOT), new URL(f, OUT_DIR)).catch(() => {});
+for (const d of STATIC_DIRS) await cp(new URL(d + '/', ROOT), new URL(d + '/', OUT_DIR), { recursive: true }).catch(() => {});
 
-console.log(`Built _site/: ${upcoming.length} upcoming, ${aired.length} aired${latest ? `, latest "${latest.title}"` : ''}`);
+console.log(`Built _site/: ${upcoming.length} upcoming, ${lineupGuests.length} in line-up, ${aired.length} aired${latest ? `, latest "${latest.title}"` : ''}`);

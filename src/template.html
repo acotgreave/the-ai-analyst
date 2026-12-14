@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The AI Analyst? | A conversation series with Andy Cotgreave</title>
-  <meta name="description" content="The AI Analyst? is a conversation series from How To Speak Data. Andy Cotgreave talks with founders, researchers and practitioners about how AI is changing data analysis. Watch all episodes.">
+  <title>The AI Analyst | A conversation series with Andy Cotgreave</title>
+  <meta name="description" content="The AI Analyst is a conversation series from How To Speak Data. Andy Cotgreave talks with founders, researchers and practitioners about how AI is changing data analysis. Watch all episodes.">
   <link rel="canonical" href="https://aianalyst.howtospeakdata.com/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="How To Speak Data">
-  <meta property="og:title" content="The AI Analyst? A conversation series with Andy Cotgreave">
+  <meta property="og:title" content="The AI Analyst: a conversation series with Andy Cotgreave">
   <meta property="og:description" content="Diverse voices on the changing nature of data analysis. Are we AI Analysts now?">
   <meta property="og:url" content="https://aianalyst.howtospeakdata.com/">
   <meta property="og:image" content="https://aianalyst.howtospeakdata.com/og-image.png">
@@ -75,7 +75,6 @@
     .pill { display: inline-block; background: var(--sky); color: var(--night); font: 700 11px/1 var(--font-display); letter-spacing: .14em; text-transform: uppercase; padding: 6px 10px; border-radius: 4px; }
     .logotype { margin-top: 14px; font-size: clamp(40px, 6vw, 64px); line-height: 1; font-weight: 800; letter-spacing: -.02em; }
     .logotype .the { font-family: var(--font-serif); font-style: italic; font-weight: 500; letter-spacing: 0; color: var(--text); margin-right: .12em; }
-    .logotype .q { color: var(--sky); }
     .tagline { margin-top: 10px; font: italic 400 clamp(18px, 2vw, 21px)/1.35 var(--font-body); color: var(--white); }
     .lede { margin-top: 12px; max-width: 760px; font-size: 17px; color: var(--text); }
     .em-link { font-weight: 600; color: var(--sky); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
@@ -126,6 +125,26 @@
     @keyframes pulse { 50% { opacity: .35; } }
     @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
 
+    /* ── Season line-up ──────────────────────── */
+    .lineup-intro { margin-top: -12px; margin-bottom: 24px; color: var(--muted); }
+    .lineup-intro strong { color: var(--white); font-weight: 600; }
+    .lineup-next { display: grid; grid-template-columns: 112px 1fr auto; gap: 24px; align-items: center; background: var(--night-2); border: 1px solid var(--line); border-left: 4px solid var(--sky); border-radius: 12px; padding: 24px 28px; }
+    .lineup-next img { width: 112px; height: 112px; border-radius: 50%; object-fit: cover; object-position: 50% 25%; }
+    .lineup-next .when { font: 600 15px/1.3 var(--font-display); color: var(--sky-light); }
+    .lineup-next h3 { margin-top: 6px; font-size: clamp(20px, 2.2vw, 24px); line-height: 1.2; }
+    .lineup-next .who { margin-top: 6px; font-size: 16px; color: var(--muted); }
+    .lineup-next .who strong { color: var(--white); font-weight: 600; }
+    .lineup-next .btn { white-space: nowrap; }
+    .lineup { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .lineup li { display: grid; grid-template-columns: 56px 1fr; gap: 14px; align-items: start; padding: 16px; border: 1px solid var(--line); border-radius: 10px; }
+    .lineup img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: 50% 25%; }
+    .lineup .when { font: 600 13px/1.3 var(--font-display); color: var(--sky-light); }
+    .lineup .when.tbc { color: var(--muted); }
+    .lineup h3 { margin-top: 4px; font-size: 16px; line-height: 1.3; font-weight: 600; }
+    .lineup .who { margin-top: 4px; font-size: 14px; color: var(--muted); }
+    .lineup .who strong { color: var(--white); font-weight: 600; }
+    .lineup a { font: 600 14px/1 var(--font-display); display: inline-block; margin-top: 8px; }
+
     /* ── Grid ────────────────────────────────── */
     .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 28px; }
     .card h3 { margin-top: 14px; font-size: 19px; line-height: 1.3; font-weight: 600; }
@@ -156,6 +175,10 @@
       .cta { padding: 32px 24px; }
       .cta .actions { justify-content: flex-start; }
       .grid { grid-template-columns: repeat(2, 1fr); }
+      .lineup { grid-template-columns: 1fr; }
+      .lineup-next { grid-template-columns: 88px 1fr; }
+      .lineup-next img { width: 88px; height: 88px; }
+      .lineup-next .btn { grid-column: 1 / -1; justify-self: start; }
     }
     @media (max-width: 600px) {
       :root { --gutter: 16px; }
@@ -164,6 +187,7 @@
       .hero { padding-top: 32px; padding-bottom: 56px; }
       .section { padding-top: 56px; padding-bottom: 56px; }
       .grid { grid-template-columns: 1fr; }
+      .lineup-next { grid-template-columns: 1fr; padding: 20px; }
       .btn { width: 100%; justify-content: center; }
     }
   </style>
@@ -182,12 +206,13 @@
   <main>
     <section class="wrap hero">
       <span class="pill">A conversation series</span>
-      <h1 class="logotype"><span class="the">The</span>AI Analyst<span class="q">?</span></h1>
+      <h1 class="logotype"><span class="the">The</span>AI Analyst</h1>
       <p class="tagline">Diverse voices on the changing nature of data analysis.</p>
       <p class="lede">Each episode, I sit down with founders, researchers and practitioners to test what AI is really doing to our field. Live conversations, honest demos, and plenty of disagreement. Hosted by <a href="https://howtospeakdata.com/">Andy Cotgreave</a>. To catch the next one, <a class="em-link" href="https://howtospeakdata.substack.com/subscribe" target="_blank" rel="noopener">subscribe on Substack</a> and <a class="em-link" href="https://www.linkedin.com/in/acotgreave/" target="_blank" rel="noopener">follow me on LinkedIn</a>.</p>
     </section>
 
 {{UPCOMING}}
+{{LINEUP}}
 {{LATEST}}
 
     <section class="wrap section" id="episodes" aria-labelledby="all-h">
@@ -217,7 +242,7 @@
     <section class="wrap section partner" aria-labelledby="partner-h">
       <h2 id="partner-h">Building something that changes how people analyse data?</h2>
       <div>
-        <p>The AI Analyst? features products and ideas that are reshaping our field. Brand partnerships include a live episode, clips and a newsletter write-up.</p>
+        <p>The AI Analyst features products and ideas that are reshaping our field. Brand partnerships include a live episode, clips and a newsletter write-up.</p>
         <p>Talk to me about a partnership: <a class="em-link" href="mailto:andy@howtospeakdata.com?subject=The%20AI%20Analyst%20partnership">andy@howtospeakdata.com</a></p>
       </div>
     </section>
